@@ -20,7 +20,6 @@
 <meta name="twitter:title" content="Removedor de Fundo em Massa">
 <meta name="twitter:description" content="Remova fundos de várias imagens de uma vez. Processamento em lote rápido com resultados em qualidade HD.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<!-- LOGO: favicon acima — substitua pelo seu -->
 
 <script>
   (function () {
@@ -329,6 +328,7 @@
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     padding: 12px 22px;
     border-radius: 999px;
@@ -337,6 +337,7 @@
     color: var(--site-cta-ink);
     font-size: 15px;
     font-weight: 600;
+    transition: opacity .2s;
   }
   .btn[disabled] { opacity: .5; cursor: not-allowed; }
   .btn--ghost {
@@ -425,6 +426,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .thumb__download {
+    position: absolute;
+    bottom: 8px; right: 8px;
+    z-index: 3;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--site-accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    display: none;
+  }
+  .thumb.is-done .thumb__download { display: block; }
+  .thumb.is-done .thumb__remove { display: none; }
 
   /* ===== MODAL / CONTRIBUIÇÃO ===== */
   .modal {
@@ -571,12 +587,10 @@
   <header class="site-nav" data-site-chrome="nav">
     <div class="site-nav__bar">
       <a href="/" class="site-nav__brand" aria-label="Página inicial">
-        <!-- LOGO: substitua o SVG abaixo pela sua imagem -->
         <svg class="site-nav__mark" viewBox="0 0 32 32" role="img" aria-label="Logotipo">
           <rect width="32" height="32" rx="8" fill="#D94327"/>
           <path d="M8 23 L16 9 L24 23 Z" fill="#fff"/>
         </svg>
-        <!-- /LOGO -->
         <span class="site-wordmark">Sua Marca</span>
       </a>
 
@@ -706,12 +720,10 @@
     <div class="site-footer__grid">
       <div class="site-footer__brand">
         <p class="site-footer__name">
-          <!-- LOGO -->
           <svg class="site-footer__mark" viewBox="0 0 32 32" role="img" aria-label="Logotipo">
             <rect width="32" height="32" rx="8" fill="#D94327"/>
             <path d="M8 23 L16 9 L24 23 Z" fill="#fff"/>
           </svg>
-          <!-- /LOGO -->
           Sua Marca
         </p>
         <p class="site-footer__tagline">
@@ -795,6 +807,7 @@
   </div>
 </div>
 
+<!-- SCRIPT PRINCIPAL -->
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -859,16 +872,13 @@
     });
   })();
 
-  /* ===== Removedor em massa + limite + PIX/PayPal ===== */
+  /* ===== PIX e Modal de Contribuição ===== */
   (function () {
     var MAX_FILES = 6;
+    var PIX_KEY  = '+5513988089754';
+    var PIX_NAME = 'SUA MARCA';
+    var PIX_CITY = 'SAO PAULO';
 
-    /* --- Constantes PIX (EDITE AQUI) --- */
-    var PIX_KEY  = '+5513988089754'; // chave PIX (telefone em formato E.164)
-    var PIX_NAME = 'SUA MARCA';      // nome do recebedor (máx. 25, sem acentos)
-    var PIX_CITY = 'SAO PAULO';      // cidade (máx. 15, sem acentos)
-
-    /* --- PIX: gerador de BR Code estático --- */
     function pixField(id, value) {
       var len = String(value.length).padStart(2, '0');
       return id + len + value;
@@ -920,7 +930,6 @@
       });
     })();
 
-    /* --- Modal --- */
     var modal = document.getElementById('limit-modal');
     var modalText = document.getElementById('limit-text');
     var defaultModalText = modalText ? modalText.textContent : '';
@@ -966,7 +975,7 @@
       if (t) { e.preventDefault(); openLimitModal(); }
     });
 
-    /* --- Ferramenta --- */
+    /* ===== Ferramenta UI ===== */
     var input = document.getElementById('file-input');
     var zone = document.querySelector('[data-dropzone]');
     var grid = document.getElementById('grid');
@@ -990,8 +999,10 @@
       card.innerHTML =
         '<img alt="" src="' + item.url + '">' +
         '<button type="button" class="thumb__remove" aria-label="Remover imagem">×</button>' +
-        '<span class="thumb__name"></span>';
+        '<span class="thumb__name"></span>' +
+        '<a class="thumb__download" download="removido-' + item.file.name + '">Baixar PNG</a>';
       card.querySelector('.thumb__name').textContent = item.file.name;
+      
       card.querySelector('.thumb__remove').addEventListener('click', function () {
         var i = files.indexOf(item);
         if (i > -1) files.splice(i, 1);
@@ -1000,6 +1011,8 @@
         card.remove();
         updateUI();
       });
+
+      item.element = card; // Salva referência para atualizar depois
       grid.appendChild(card);
     }
 
@@ -1054,21 +1067,70 @@
 
     if (moreBtn) moreBtn.addEventListener('click', function () { openLimitModal(); });
 
-    processBtn.addEventListener('click', function () {
-      if (files.length > MAX_FILES) { openLimitModal(files.length); return; }
-      // Ponto de integração com o backend/API de remoção:
-      // envie `files.map(function (x) { return x.file; })` para o seu endpoint.
-      processBtn.disabled = true;
-      processBtn.textContent = 'Processando…';
-      setTimeout(function () {
-        processBtn.disabled = false;
-        processBtn.textContent = 'Remover fundos';
-        alert('Demo de front-end: conecte aqui a sua API de remoção de fundo.');
-      }, 800);
-    });
-
+    // O botão de processar será controlado pelo módulo de IA abaixo
+    window.__rmTool = { files: files, processBtn: processBtn, clearBtn: clearBtn, updateUI: updateUI };
+    
+    // Inicializa a UI
     updateUI();
   })();
 </script>
+
+<!-- MÓDULO DE IA (BACKGROUND REMOVAL) -->
+<script type="module">
+  import imglyRemoveBackground from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+
+  const tool = window.__rmTool;
+  if (!tool) throw new Error('Ferramenta não inicializada.');
+
+  const processBtn = tool.processBtn;
+
+  processBtn.addEventListener('click', async function() {
+    if (tool.files.length === 0) return;
+
+    // Desabilita botões
+    processBtn.disabled = true;
+    tool.clearBtn.disabled = true;
+    const originalText = processBtn.textContent;
+
+    for (let i = 0; i < tool.files.length; i++) {
+      const item = tool.files[i];
+      
+      // Atualiza o texto do botão para mostrar o progresso
+      processBtn.textContent = `Processando ${i + 1} de ${tool.files.length} (Aguarde...)`;
+
+      try {
+        // A mágica acontece aqui: a IA processa a imagem no navegador
+        const blob = await imglyRemoveBackground(item.file);
+        
+        // Cria uma nova URL para a imagem sem fundo
+        const newUrl = URL.createObjectURL(blob);
+        
+        // Atualiza a imagem na tela
+        item.element.querySelector('img').src = newUrl;
+        
+        // Atualiza o botão de download
+        const downloadLink = item.element.querySelector('.thumb__download');
+        downloadLink.href = newUrl;
+        downloadLink.download = 'sem-fundo-' + item.file.name.replace(/\.[^/.]+$/, "") + '.png';
+        
+        // Adiciona a classe de "concluído" para mostrar o botão de download
+        item.element.classList.add('is-done');
+        
+        // Limpa a URL antiga
+        URL.revokeObjectURL(item.url);
+
+      } catch (error) {
+        console.error('Erro ao processar imagem:', error);
+        alert('Ocorreu um erro ao processar a imagem ' + item.file.name + '. Tente novamente.');
+      }
+    }
+
+    // Restaura os botões
+    processBtn.textContent = 'Remover fundos';
+    processBtn.disabled = false;
+    tool.clearBtn.disabled = false;
+  });
+</script>
+
 </body>
 </html>
