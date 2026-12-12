@@ -1086,40 +1086,35 @@
 <!-- MÓDULO DE IA (BACKGROUND REMOVAL) - CORRIGIDO -->
 <!-- MÓDULO DE IA (API NOBG - PROCESSAMENTO EM NUVEM RÁPIDO) -->
 <!-- MÓDULO DE IA (BG-REMOVE-SDK - RÁPIDO E LOCAL) -->
+<!-- MÓDULO DE IA (IMGLY - PROCESSAMENTO LOCAL SEM LIMITES) -->
 <script type="module">
-  import { createBgRemover } from 'https://cdn.jsdelivr.net/npm/bg-remove-sdk/+esm';
+  import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 
   const tool = window.__rmTool;
   if (!tool) throw new Error('Ferramenta não inicializada.');
 
   const processBtn = tool.processBtn;
-  
-  // Cria o removedor (o modelo será carregado na primeira vez)
-  const remover = createBgRemover();
+  const originalBtnText = processBtn.textContent;
 
   processBtn.addEventListener('click', async function() {
     if (tool.files.length === 0) return;
 
     processBtn.disabled = true;
     tool.clearBtn.disabled = true;
-    const originalText = processBtn.textContent;
-
-    // Pré-carrega o modelo com aviso amigável
-    if (!remover._loaded) {
-      processBtn.textContent = 'Carregando IA... (só na primeira vez)';
-      await remover.preload();
-      remover._loaded = true;
-    }
-
+    
     for (let i = 0; i < tool.files.length; i++) {
       const item = tool.files[i];
       
-      processBtn.textContent = `Processando ${i + 1} de ${tool.files.length}...`;
+      if (i === 0) {
+        processBtn.textContent = 'Baixando IA (Aguarde)...';
+      } else {
+        processBtn.textContent = `Processando ${i + 1} de ${tool.files.length}...`;
+      }
 
       try {
-        // A mágica acontece aqui: processamento local via WebGPU
-        const result = await remover.process(item.file, 'png');
-        const newUrl = URL.createObjectURL(result.blob);
+        // Processamento 100% local no navegador (sem limite de API)
+        const blob = await removeBackground(item.file);
+        const newUrl = URL.createObjectURL(blob);
         
         // Atualiza a imagem na tela
         item.element.querySelector('img').src = newUrl;
@@ -1134,12 +1129,15 @@
         URL.revokeObjectURL(item.url);
 
       } catch (error) {
-        console.error('Erro ao processar imagem:', error);
-        alert('Erro ao processar ' + item.file.name + '. Verifique se o navegador é moderno (Chrome/Edge) e tente novamente.');
+        console.error('Erro:', error);
+        // Aviso discreto no botão, sem travar a tela com alertas
+        processBtn.textContent = `Erro na imagem ${i + 1} - Tente novamente`;
+        await new Promise(r => setTimeout(r, 3000)); 
       }
     }
 
-    processBtn.textContent = originalText;
+    // Restaura o botão
+    processBtn.textContent = originalBtnText;
     processBtn.disabled = false;
     tool.clearBtn.disabled = false;
   });
