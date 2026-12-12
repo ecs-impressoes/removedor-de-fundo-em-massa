@@ -95,7 +95,7 @@
     align-items: center;
     max-width: 1440px;
     margin-inline: auto;
-    padding: 12px 20px; /* Reduzido levemente para compensar o logo maior */
+    padding: 12px 20px;
     gap: 16px;
   }
   .site-nav__brand {
@@ -105,7 +105,6 @@
     flex-shrink: 0;
   }
   
-  /* LOGO AJUSTADO */
   .site-nav__mark { 
     width: 50px; 
     height: 50px; 
@@ -887,7 +886,7 @@
   (function () {
     var MAX_FILES = 6;
     var PIX_KEY  = '+5513988089754';
-    var PIX_NAME = 'PIBBAWEB'; // Nome atualizado para o PIX
+    var PIX_NAME = 'PIBBAWEB';
     var PIX_CITY = 'SAO PAULO';
 
     function pixField(id, value) {
@@ -1084,9 +1083,10 @@
   })();
 </script>
 
-<!-- MÓDULO DE IA (BACKGROUND REMOVAL) -->
+<!-- MÓDULO DE IA (BACKGROUND REMOVAL) - CORRIGIDO -->
 <script type="module">
-  import imglyRemoveBackground from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+  // Importação correta usando exportação nomeada da versão 1.7.0
+  import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 
   const tool = window.__rmTool;
   if (!tool) throw new Error('Ferramenta não inicializada.');
@@ -1102,27 +1102,39 @@
     for (let i = 0; i < tool.files.length; i++) {
       const item = tool.files[i];
       
-      processBtn.textContent = `Processando ${i + 1} de ${tool.files.length} (Aguarde...)`;
+      // Avisa o usuário que o primeiro download pode demorar
+      if (i === 0) {
+        processBtn.textContent = `Baixando IA (pode demorar)...`;
+      } else {
+        processBtn.textContent = `Processando ${i + 1} de ${tool.files.length}...`;
+      }
 
       try {
-        const blob = await imglyRemoveBackground(item.file);
+        // Executa a remoção de fundo
+        const blob = await removeBackground(item.file);
         const newUrl = URL.createObjectURL(blob);
         
+        // Atualiza a imagem na tela
         item.element.querySelector('img').src = newUrl;
         
+        // Configura o botão de download
         const downloadLink = item.element.querySelector('.thumb__download');
         downloadLink.href = newUrl;
         downloadLink.download = 'pibbaweb-sem-fundo-' + item.file.name.replace(/\.[^/.]+$/, "") + '.png';
         
+        // Marca o card como concluído
         item.element.classList.add('is-done');
+        
+        // Limpa a URL antiga
         URL.revokeObjectURL(item.url);
 
       } catch (error) {
         console.error('Erro ao processar imagem:', error);
-        alert('Ocorreu um erro ao processar a imagem ' + item.file.name + '. Tente novamente.');
+        alert('Erro ao processar ' + item.file.name + '. Verifique sua conexão com a internet ou tente novamente.');
       }
     }
 
+    // Restaura o botão
     processBtn.textContent = 'Remover fundos';
     processBtn.disabled = false;
     tool.clearBtn.disabled = false;
