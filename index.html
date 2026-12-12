@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr" class="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="content-language" content="pt-BR">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#f97316" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#ea580c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Removedor de Fundo em Massa — Ferramenta Gratuita</title>
+<meta name="description" content="Remova fundos de várias imagens de uma vez. Processamento em lote rápido com resultados em qualidade HD. Sem necessidade de conta.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Removedor de Fundo em Massa">
+<meta property="og:description" content="Remova fundos de várias imagens de uma vez. Processamento em lote rápido com resultados em qualidade HD.">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Removedor de Fundo em Massa">
+<meta name="twitter:description" content="Remova fundos de várias imagens de uma vez. Processamento em lote rápido com resultados em qualidade HD.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- LOGO: favicon acima — substitua pelo seu -->
+
+<script>
+  (function () {
+    try {
+      var theme = localStorage.getItem('theme') || 'system';
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var resolved = theme === 'system' ? sys : theme;
+      document.documentElement.classList.remove('light', 'dark');
+      document.documentElement.classList.add(resolved);
+      document.documentElement.setAttribute('data-theme', resolved);
+    } catch (e) {}
+  })();
+</script>
+
+<style>
+  :root {
+    --site-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --site-bg: #faf3ea;
+    --site-card: #ffffff;
+    --site-ink: #2a1f16;
+    --site-sub: #7a6a58;
+    --site-nav-text: #655640;
+    --site-accent: #D94327;
+    --site-accent-text: #b23a22;
+    --site-cta-bg: #cc3d22;
+    --site-cta-ink: #ffffff;
+    --site-line: rgba(42,31,22,0.08);
+    --site-shadow: 0 30px 80px rgba(232,122,78,0.12);
+    --site-radius: 14px;
+  }
+  :root.dark {
+    --site-bg: #000000;
+    --site-card: #000000;
+    --site-ink: #f5f5f7;
+    --site-sub: #8a8a90;
+    --site-nav-text: #c4c4ca;
+    --site-accent: #D94327;
+    --site-accent-text: #e8674a;
+    --site-cta-bg: #cc3d22;
+    --site-cta-ink: #ffffff;
+    --site-line: rgba(255,255,255,0.16);
+    --site-shadow: 0 30px 80px rgba(0,0,0,0.7);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--site-font);
+    color: var(--site-ink);
+    background: var(--site-bg);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img, svg { display: block; }
+
+  /* ===== NAV ===== */
+  .site-nav {
+    position: relative;
+    z-index: 50;
+    border-bottom: 1px solid var(--site-line);
+    background: var(--site-bg);
+  }
+  .site-nav__bar {
+    display: flex;
+    align-items: center;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 18px 20px;
+    gap: 16px;
+  }
+  .site-nav__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .site-nav__mark { width: 32px; height: 32px; border-radius: 8px; }
+  .site-wordmark {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--site-ink);
+    white-space: nowrap;
+  }
+  .site-nav__links {
+    display: none;
+    gap: 28px;
+    margin-left: 48px;
+    color: var(--site-nav-text);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .site-nav__links a:hover,
+  .site-nav__links a:focus-visible {
+    color: var(--site-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--site-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .site-nav__end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .site-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 8px;
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    background: var(--site-card);
+    color: var(--site-ink);
+    font-size: 14px;
+  }
+  .site-icon-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .site-theme__sun, :root.dark .site-theme__moon { display: none; }
+  :root.dark .site-theme__sun { display: inline; }
+  .site-lang { position: relative; display: none; }
+  .site-lang__name { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .site-lang__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 50;
+    width: 12rem;
+    max-height: 24rem;
+    overflow-y: auto;
+    padding: 6px;
+    background: var(--site-card);
+    border: 1px solid var(--site-line);
+    border-radius: var(--site-radius);
+    box-shadow: var(--site-shadow);
+  }
+  .site-lang__menu[hidden] { display: none; }
+  .site-lang__menu a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: left;
+  }
+  .site-lang__menu a:hover,
+  .site-lang__menu a:focus-visible {
+    background: var(--site-line);
+    color: var(--site-accent-text);
+  }
+  .site-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--site-cta-bg);
+    color: var(--site-cta-ink);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .site-cta svg { width: 13px; height: 13px; }
+  .site-cta__text { display: none; }
+  .site-nav__menu-btn { display: inline-flex; }
+  .site-menu__open, .site-nav__menu-btn[aria-expanded="true"] .site-menu__close { display: block; }
+  .site-nav__menu-btn[aria-expanded="true"] .site-menu__open,
+  .site-menu__close { display: none; }
+  .site-nav__drawer {
+    position: absolute;
+    left: 12px; right: 12px;
+    top: calc(100% + 4px);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+    background: var(--site-card);
+    border: 1px solid var(--site-line);
+    border-radius: var(--site-radius);
+    box-shadow: var(--site-shadow);
+  }
+  .site-nav__drawer[hidden] { display: none; }
+  .site-nav__drawer > a { display: block; padding: 12px 14px; border-radius: 8px; font-size: 16px; }
+  .site-nav__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px 4px;
+    border-top: 1px solid var(--site-line);
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .site-select {
+    min-width: 0;
+    max-width: min(14rem, 100%);
+    padding: 6px 8px;
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    background: var(--site-card);
+    color: var(--site-ink);
+    font: inherit;
+    font-size: 14px;
+    color-scheme: light;
+  }
+  :root.dark .site-select { color-scheme: dark; }
+
+  @media (min-width: 721px) {
+    .site-nav__bar { padding: 26px 32px; }
+    .site-wordmark { font-size: 20px; }
+    .site-lang { display: inline-flex; }
+    .site-cta__text { display: inline; }
+  }
+  @media (min-width: 1280px) {
+    .site-nav__bar { padding: 26px 56px; }
+    .site-nav__links { display: flex; }
+    .site-nav__menu-btn, .site-nav__drawer { display: none; }
+  }
+
+  /* ===== SKIP LINK ===== */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .skip-link:focus {
+    position: fixed;
+    top: 8px; left: 8px;
+    z-index: 9999;
+    width: auto; height: auto;
+    padding: 8px 16px;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    background: var(--site-accent);
+    color: #fff;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ===== MAIN ===== */
+  main { flex: 1; display: flex; flex-direction: column; }
+  .container { max-width: 1120px; margin-inline: auto; padding-inline: 16px; width: 100%; }
+  .breadcrumb { padding: 24px 0 8px; font-size: 14px; color: var(--site-sub); }
+  .breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  .breadcrumb a:hover { color: var(--site-ink); text-decoration: underline; }
+  .breadcrumb [aria-current="page"] { color: var(--site-ink); font-weight: 500; }
+  .breadcrumb .sep { padding: 0 4px; opacity: .6; }
+
+  .hero { padding: 24px 0 12px; text-align: center; }
+  .hero h1 {
+    font-size: clamp(28px, 4.5vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .hero p {
+    font-size: clamp(15px, 1.6vw, 18px);
+    color: var(--site-sub);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* ===== TOOL ===== */
+  .tool {
+    max-width: 960px;
+    margin: 32px auto 48px;
+    padding-inline: 16px;
+    width: 100%;
+  }
+  .dropzone {
+    display: block;
+    background: var(--site-card);
+    border: 2px dashed var(--site-line);
+    border-radius: var(--site-radius);
+    padding: 48px 24px;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+    cursor: pointer;
+  }
+  .dropzone.is-over {
+    border-color: var(--site-accent);
+    background: color-mix(in srgb, var(--site-accent) 6%, var(--site-card));
+  }
+  .dropzone__icon {
+    width: 48px; height: 48px;
+    margin: 0 auto 16px;
+    color: var(--site-accent);
+  }
+  .dropzone__title { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
+  .dropzone__hint { font-size: 14px; color: var(--site-sub); margin: 0 0 20px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--site-cta-bg);
+    color: var(--site-cta-ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .btn--ghost {
+    background: transparent;
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+  }
+  .btn--sm { padding: 10px 16px; font-size: 14px; }
+  .tool__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+  }
+  .tool__count {
+    text-align: center;
+    font-size: 13px;
+    color: var(--site-sub);
+    margin: 14px 0 0;
+  }
+  .tool__more {
+    display: block;
+    margin: 6px auto 0;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--site-accent-text);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .grid:empty { display: none; }
+  .thumb {
+    position: relative;
+    background: var(--site-card);
+    border: 1px solid var(--site-line);
+    border-radius: var(--site-radius);
+    overflow: hidden;
+    aspect-ratio: 1;
+    background-image:
+      linear-gradient(45deg, var(--site-line) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--site-line) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--site-line) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--site-line) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .thumb img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+  }
+  .thumb__remove {
+    position: absolute;
+    top: 6px; right: 6px;
+    z-index: 2;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(0,0,0,.6);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .thumb__name {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    z-index: 2;
+    padding: 6px 8px;
+    font-size: 11px;
+    background: linear-gradient(transparent, rgba(0,0,0,.65));
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===== MODAL / CONTRIBUIÇÃO ===== */
+  .modal {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal[hidden] { display: none; }
+  .modal__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+  .modal__panel {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 540px;
+    max-height: 90dvh; overflow-y: auto;
+    background: var(--site-card);
+    border-radius: var(--site-radius);
+    padding: 28px 24px;
+    box-shadow: var(--site-shadow);
+  }
+  .modal__close {
+    position: absolute; top: 10px; right: 10px;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 0; background: var(--site-line); color: var(--site-ink);
+    font-size: 20px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal__title { margin: 0 0 12px; font-size: 20px; padding-right: 32px; }
+  .modal__text { margin: 0 0 12px; font-size: 15px; color: var(--site-sub); }
+  .modal__actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+  .pay { display: grid; gap: 16px; margin: 20px 0; }
+  .pay__block {
+    border: 1px solid var(--site-line);
+    border-radius: 12px;
+    padding: 14px;
+    background: color-mix(in srgb, var(--site-accent) 4%, var(--site-card));
+  }
+  .pay__title { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  .pay__code {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    word-break: break-all;
+    background: var(--site-bg);
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    padding: 10px;
+    margin: 0 0 10px;
+    max-height: 90px;
+    overflow: auto;
+  }
+  .pay__hint { font-size: 12px; color: var(--site-sub); margin: 8px 0 0; }
+  @media (min-width: 480px) {
+    .pay { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ===== FOOTER ===== */
+  .site-footer {
+    border-top: 1px solid var(--site-line);
+    margin-top: auto;
+    padding: 56px 20px 24px;
+    color: var(--site-ink);
+    background: var(--site-bg);
+    font-size: 14px;
+  }
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    max-width: 1440px;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+  .site-footer__brand { grid-column: 1 / -1; }
+  .site-footer__name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .site-footer__mark { width: 32px; height: 32px; border-radius: 8px; }
+  .site-footer__tagline {
+    max-width: 280px;
+    margin: 0;
+    color: var(--site-sub);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .site-footer__heading {
+    margin: 0 0 14px;
+    color: var(--site-accent-text);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .site-footer__list { margin: 0; padding: 0; list-style: none; }
+  .site-footer__list a,
+  .site-footer__list button {
+    display: block;
+    padding: 5px 0;
+    font-size: 13.5px;
+    color: var(--site-sub);
+    background: transparent;
+    border: 0;
+    text-align: left;
+    text-decoration: none;
+  }
+  .site-footer__list a:hover,
+  .site-footer__list button:hover { color: var(--site-accent-text); }
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1440px;
+    margin: 32px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--site-line);
+    color: var(--site-sub);
+    font-size: 12px;
+  }
+  .site-footer__base p { margin: 0; }
+  @media (min-width: 721px) {
+    .site-footer__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .site-footer__brand { grid-column: auto; }
+    .site-footer { padding: 56px 32px 24px; }
+  }
+  @media (min-width: 1101px) {
+    .site-footer { padding-inline: 56px; }
+    .site-footer__grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body class="notranslate" translate="no">
+
+<a href="#main-content-start" class="sr-only skip-link">Pular para o conteúdo principal</a>
+
+<div id="main-content" class="flex flex-col">
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-nav" data-site-chrome="nav">
+    <div class="site-nav__bar">
+      <a href="/" class="site-nav__brand" aria-label="Página inicial">
+        <!-- LOGO: substitua o SVG abaixo pela sua imagem -->
+        <svg class="site-nav__mark" viewBox="0 0 32 32" role="img" aria-label="Logotipo">
+          <rect width="32" height="32" rx="8" fill="#D94327"/>
+          <path d="M8 23 L16 9 L24 23 Z" fill="#fff"/>
+        </svg>
+        <!-- /LOGO -->
+        <span class="site-wordmark">Sua Marca</span>
+      </a>
+
+      <nav class="site-nav__links" aria-label="Navegação principal">
+        <a href="/upload/">Remover</a>
+        <a href="/bulk-background-remover/">Em lote</a>
+        <a href="/blog/">Blog</a>
+        <a href="/faq/">FAQ</a>
+      </nav>
+
+      <div class="site-nav__end">
+        <div class="site-lang" data-site-lang>
+          <button type="button" class="site-icon-btn" data-site-lang-button
+                  aria-expanded="false" aria-controls="site-lang-menu"
+                  aria-label="Selecionar idioma">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+              <path d="M2 12h20"/>
+            </svg>
+            <span class="site-lang__name">Português (Brasil)</span>
+          </button>
+          <div id="site-lang-menu" class="site-lang__menu" data-site-lang-menu hidden>
+            <a href="/bulk-background-remover/" hreflang="en-US">English (US)</a>
+            <a href="/es-ES/bulk-background-remover/" hreflang="es-ES">Español</a>
+            <a href="/fr-FR/bulk-background-remover/" hreflang="fr-FR">Français (France)</a>
+            <a href="/de-DE/bulk-background-remover/" hreflang="de-DE">Deutsch (Deutschland)</a>
+          </div>
+        </div>
+
+        <button type="button" class="site-icon-btn" data-site-theme aria-label="Alternar tema">
+          <svg class="site-theme__sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="site-theme__moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <a href="/upload/" class="site-cta" aria-label="Enviar imagem">
+          <svg aria-hidden="true" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M7 11V3M3 7l4-4 4 4"/>
+          </svg>
+          <span class="site-cta__text">Enviar imagem</span>
+        </a>
+
+        <button type="button" class="site-icon-btn site-nav__menu-btn" data-site-menu-button
+                aria-expanded="false" aria-controls="site-nav-drawer" aria-label="Abrir ou fechar o menu">
+          <svg class="site-menu__open" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg class="site-menu__close" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="site-nav-drawer" class="site-nav__drawer" data-site-drawer hidden>
+      <a href="/upload/">Remover</a>
+      <a href="/bulk-background-remover/">Em lote</a>
+      <a href="/blog/">Blog</a>
+      <a href="/faq/">FAQ</a>
+      <div class="site-nav__row">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+          <path d="M2 12h20"/>
+        </svg>
+        <select class="site-select" data-site-lang-select aria-label="Selecionar idioma">
+          <option value="pt-BR" selected>Português (Brasil)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <div id="main-content-start" tabindex="-1"></div>
+
+  <!-- ===== MAIN ===== -->
+  <main>
+    <div class="container">
+      <nav aria-label="Trilha de navegação" class="breadcrumb">
+        <ol>
+          <li><a href="/">Início</a></li>
+          <li><span class="sep" aria-hidden="true">/</span></li>
+          <li><span aria-current="page">Processador em lote</span></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="hero container">
+      <h1>Removedor de Fundo em Massa</h1>
+      <p>Remova fundos de várias imagens de uma vez. Processamento rápido com resultados em alta qualidade.</p>
+    </section>
+
+    <section class="tool" aria-labelledby="tool-title">
+      <h2 id="tool-title" class="sr-only">Ferramenta de remoção em massa</h2>
+
+      <label for="file-input" class="dropzone" data-dropzone>
+        <svg class="dropzone__icon" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 30l-8-8-8 8"/>
+          <path d="M24 22v18"/>
+          <path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/>
+        </svg>
+        <p class="dropzone__title">Arraste imagens aqui ou clique para selecionar</p>
+        <p class="dropzone__hint">PNG, JPG ou WEBP · até 6 imagens por vez</p>
+        <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
+      </label>
+
+      <p class="tool__count" id="count" aria-live="polite">0 de 6 imagens</p>
+      <button type="button" class="tool__more" id="more-btn">
+        Precisa remover mais de 6 imagens de uma vez? Contribua
+      </button>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+
+      <div class="tool__actions">
+        <button type="button" class="btn" id="process-btn" disabled>Remover fundos</button>
+        <button type="button" class="btn btn--ghost" id="clear-btn" disabled>Limpar</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <p class="site-footer__name">
+          <!-- LOGO -->
+          <svg class="site-footer__mark" viewBox="0 0 32 32" role="img" aria-label="Logotipo">
+            <rect width="32" height="32" rx="8" fill="#D94327"/>
+            <path d="M8 23 L16 9 L24 23 Z" fill="#fff"/>
+          </svg>
+          <!-- /LOGO -->
+          Sua Marca
+        </p>
+        <p class="site-footer__tagline">
+          Ferramenta gratuita para remover fundos de imagens. Simples, rápida e sem cadastro.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="site-footer__heading">Ferramenta</h2>
+        <ul class="site-footer__list">
+          <li><a href="/upload/">Remover fundo</a></li>
+          <li><a href="/bulk-background-remover/">Em lote</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="site-footer__heading">Recursos</h2>
+        <ul class="site-footer__list">
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="site-footer__heading">Apoie</h2>
+        <ul class="site-footer__list">
+          <li><button type="button" data-open-contribution>Contribuir (PIX/PayPal)</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="site-footer__heading">Legal</h2>
+        <ul class="site-footer__list">
+          <li><a href="/privacy/">Privacidade</a></li>
+          <li><a href="/terms/">Termos</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__base">
+      <p>© <span id="year"></span> Sua Marca. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== MODAL DE CONTRIBUIÇÃO ===== -->
+<div class="modal" id="limit-modal" role="dialog" aria-modal="true"
+     aria-labelledby="limit-title" aria-describedby="limit-text" hidden>
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__panel">
+    <button type="button" class="modal__close" data-modal-close aria-label="Fechar">×</button>
+    <h2 id="limit-title" class="modal__title">Limite de 6 imagens por vez</h2>
+    <p id="limit-text" class="modal__text">
+      Para manter a ferramenta gratuita, o limite é de 6 imagens por lote.
+      Selecione até 6 e processe em lotes separados quantas vezes quiser.
+    </p>
+    <p class="modal__text">
+      Quer apoiar o projeto e desbloquear prioridade em lotes maiores?
+      Contribua com qualquer valor via PIX ou PayPal.
+    </p>
+
+    <div class="pay">
+      <div class="pay__block">
+        <h3 class="pay__title">PIX (copia e cola)</h3>
+        <code class="pay__code" id="pix-code"></code>
+        <button type="button" class="btn btn--sm" id="pix-copy">Copiar código PIX</button>
+        <p class="pay__hint">Chave: <span>+55 13 98808-9754</span></p>
+      </div>
+      <div class="pay__block">
+        <h3 class="pay__title">PayPal</h3>
+        <a class="btn btn--sm" id="paypal-link"
+           href="https://www.paypal.com/donate/?business=avenidabrasil284%40gmail.com&currency_code=BRL&item_name=Contribui%C3%A7%C3%A3o"
+           target="_blank" rel="noopener noreferrer">Doar via PayPal</a>
+        <p class="pay__hint">avenidabrasil284@gmail.com</p>
+      </div>
+    </div>
+
+    <div class="modal__actions">
+      <button type="button" class="btn" data-modal-close>Continuar com até 6 imagens</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ===== Tema ===== */
+  (function () {
+    var root = document.documentElement;
+    function setTheme(next) {
+      root.classList.remove('light', 'dark');
+      root.classList.add(next);
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    document.addEventListener('click', function (e) {
+      var t = e.target instanceof Element ? e.target.closest('[data-site-theme]') : null;
+      if (!t) return;
+      setTheme(root.classList.contains('dark') ? 'light' : 'dark');
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+        root.classList.remove('light', 'dark');
+        root.classList.add(e.newValue);
+        root.setAttribute('data-theme', e.newValue);
+      }
+    });
+  })();
+
+  /* ===== Menu mobile ===== */
+  (function () {
+    var btn = document.querySelector('[data-site-menu-button]');
+    var panel = document.querySelector('[data-site-drawer]');
+    if (!btn || !panel) return;
+    function setOpen(open) {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function () { setOpen(panel.hidden); });
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target instanceof Element ? e.target : null;
+      if (!t || !t.closest('[data-site-chrome="nav"]')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+    });
+  })();
+
+  /* ===== Menu de idioma ===== */
+  (function () {
+    var btn = document.querySelector('[data-site-lang-button]');
+    var menu = document.querySelector('[data-site-lang-menu]');
+    if (!btn || !menu) return;
+    function setOpen(open) {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target instanceof Element ? e.target : null;
+      if (!t || !t.closest('[data-site-lang]')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); }
+    });
+  })();
+
+  /* ===== Removedor em massa + limite + PIX/PayPal ===== */
+  (function () {
+    var MAX_FILES = 6;
+
+    /* --- Constantes PIX (EDITE AQUI) --- */
+    var PIX_KEY  = '+5513988089754'; // chave PIX (telefone em formato E.164)
+    var PIX_NAME = 'SUA MARCA';      // nome do recebedor (máx. 25, sem acentos)
+    var PIX_CITY = 'SAO PAULO';      // cidade (máx. 15, sem acentos)
+
+    /* --- PIX: gerador de BR Code estático --- */
+    function pixField(id, value) {
+      var len = String(value.length).padStart(2, '0');
+      return id + len + value;
+    }
+    function pixCRC16(str) {
+      var crc = 0xFFFF;
+      for (var i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (var j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+    function buildPix(key, name, city) {
+      var mai = pixField('00', 'br.gov.bcb.pix') + pixField('01', key);
+      var payload =
+        '000201' +
+        pixField('26', mai) +
+        '52040000' +
+        '5303986' +
+        '5802BR' +
+        pixField('59', name) +
+        pixField('60', city) +
+        pixField('62', pixField('05', '***')) +
+        '6304';
+      return payload + pixCRC16(payload);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      }
+      return Promise.resolve(false);
+    }
+
+    (function initPix() {
+      var payload = buildPix(PIX_KEY, PIX_NAME, PIX_CITY);
+      var codeEl = document.getElementById('pix-code');
+      if (codeEl) codeEl.textContent = payload;
+      var copyBtn = document.getElementById('pix-copy');
+      if (!copyBtn) return;
+      copyBtn.addEventListener('click', function () {
+        copyText(payload).then(function (ok) {
+          copyBtn.textContent = ok ? 'Copiado!' : 'Copie manualmente o código acima';
+          setTimeout(function () { copyBtn.textContent = 'Copiar código PIX'; }, 2000);
+        });
+      });
+    })();
+
+    /* --- Modal --- */
+    var modal = document.getElementById('limit-modal');
+    var modalText = document.getElementById('limit-text');
+    var defaultModalText = modalText ? modalText.textContent : '';
+    var lastFocus = null;
+
+    function openLimitModal(attempted) {
+      if (!modal) return;
+      lastFocus = document.activeElement;
+      if (modalText) {
+        if (typeof attempted === 'number' && attempted > MAX_FILES) {
+          modalText.textContent =
+            'Você selecionou ' + attempted + ' imagens. O limite é de ' + MAX_FILES + ' por lote — ' +
+            'adicionamos as primeiras ' + MAX_FILES + '. Para remover mais de ' + MAX_FILES +
+            ' de uma vez, contribua via PIX ou PayPal.';
+        } else {
+          modalText.textContent = defaultModalText;
+        }
+      }
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      var closeBtn = modal.querySelector('.modal__close');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeLimitModal() {
+      if (!modal) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target.closest('[data-modal-close]')) closeLimitModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) closeLimitModal();
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target instanceof Element ? e.target.closest('[data-open-contribution]') : null;
+      if (t) { e.preventDefault(); openLimitModal(); }
+    });
+
+    /* --- Ferramenta --- */
+    var input = document.getElementById('file-input');
+    var zone = document.querySelector('[data-dropzone]');
+    var grid = document.getElementById('grid');
+    var processBtn = document.getElementById('process-btn');
+    var clearBtn = document.getElementById('clear-btn');
+    var countEl = document.getElementById('count');
+    var moreBtn = document.getElementById('more-btn');
+
+    var files = [];
+    var urls = new Set();
+
+    function updateUI() {
+      processBtn.disabled = files.length === 0;
+      clearBtn.disabled = files.length === 0;
+      if (countEl) countEl.textContent = files.length + ' de ' + MAX_FILES + ' imagens';
+    }
+
+    function renderCard(item) {
+      var card = document.createElement('div');
+      card.className = 'thumb';
+      card.innerHTML =
+        '<img alt="" src="' + item.url + '">' +
+        '<button type="button" class="thumb__remove" aria-label="Remover imagem">×</button>' +
+        '<span class="thumb__name"></span>';
+      card.querySelector('.thumb__name').textContent = item.file.name;
+      card.querySelector('.thumb__remove').addEventListener('click', function () {
+        var i = files.indexOf(item);
+        if (i > -1) files.splice(i, 1);
+        URL.revokeObjectURL(item.url);
+        urls.delete(item.url);
+        card.remove();
+        updateUI();
+      });
+      grid.appendChild(card);
+    }
+
+    function addFiles(list) {
+      var incoming = Array.from(list).filter(function (f) {
+        return /^image\//.test(f.type) &&
+          !files.some(function (x) { return x.file === f; });
+      });
+      if (!incoming.length) return;
+
+      var room = Math.max(0, MAX_FILES - files.length);
+      var accepted = incoming.slice(0, room);
+      var attemptedTotal = files.length + incoming.length;
+
+      accepted.forEach(function (f) {
+        var url = URL.createObjectURL(f);
+        urls.add(url);
+        var item = { file: f, url: url };
+        files.push(item);
+        renderCard(item);
+      });
+
+      updateUI();
+
+      if (attemptedTotal > MAX_FILES) {
+        openLimitModal(attemptedTotal);
+      }
+    }
+
+    input.addEventListener('change', function () {
+      addFiles(input.files);
+      input.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('is-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove('is-over'); });
+    });
+    zone.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+    });
+
+    clearBtn.addEventListener('click', function () {
+      urls.forEach(function (u) { URL.revokeObjectURL(u); });
+      urls.clear();
+      files = [];
+      grid.innerHTML = '';
+      updateUI();
+    });
+
+    if (moreBtn) moreBtn.addEventListener('click', function () { openLimitModal(); });
+
+    processBtn.addEventListener('click', function () {
+      if (files.length > MAX_FILES) { openLimitModal(files.length); return; }
+      // Ponto de integração com o backend/API de remoção:
+      // envie `files.map(function (x) { return x.file; })` para o seu endpoint.
+      processBtn.disabled = true;
+      processBtn.textContent = 'Processando…';
+      setTimeout(function () {
+        processBtn.disabled = false;
+        processBtn.textContent = 'Remover fundos';
+        alert('Demo de front-end: conecte aqui a sua API de remoção de fundo.');
+      }, 800);
+    });
+
+    updateUI();
+  })();
+</script>
+</body>
+</html>
